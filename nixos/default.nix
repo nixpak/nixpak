@@ -15,6 +15,8 @@
           config.imports = [
             config.configuration
             nixos.config.security.nixpak.defaults
+            # Match the host's font selection unless the app overrides it.
+            { fonts.fonts = lib.mkDefault nixos.config.fonts.packages; }
           ];
           specialArgs = { inherit name; };
         };
