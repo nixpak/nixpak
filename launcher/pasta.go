@@ -14,7 +14,10 @@ func StartPasta(conf Config, pid int) {
 	pasta.Stdout = os.Stdout
 	pasta.Stderr = os.Stderr
 
-	if err := pasta.Run(); err != nil {
+	if err := startWaited(pasta); err != nil {
+		panic(err)
+	}
+	if err := waitWaited(pasta); err != nil {
 		panic(err)
 	}
 }

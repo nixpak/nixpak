@@ -72,7 +72,7 @@ func StartBwrap(conf Config, flatpakMetadata FlatpakMetadata, waylandProxy Wayla
 	bwrap.InfoRead = bwrapInfoRead
 	bwrap.BlockWrite = bwrapBlockWrite
 
-	if err := cmd.Start(); err != nil {
+	if err := startWaited(cmd); err != nil {
 		panic(err)
 	}
 	defer func() {
@@ -122,7 +122,7 @@ func (bwrap *Bwrap) NotifySandboxFinished() {
 }
 
 func (bwrap *Bwrap) WaitUntilParentExit() error {
-	return bwrap.Cmd.Wait()
+	return waitWaited(bwrap.Cmd)
 }
 
 func (bwrap *Bwrap) KillAndWaitUntilChildExit(kill bool) {
@@ -151,7 +151,7 @@ func (bwrap *Bwrap) CloseChild() {
 
 func (bwrap *Bwrap) Close() {
 	bwrap.Cmd.Process.Signal(syscall.SIGTERM)
-	bwrap.Cmd.Wait()
+	waitWaited(bwrap.Cmd)
 	bwrap.BlockWrite.Close()
 	bwrap.InfoRead.Close()
 }
