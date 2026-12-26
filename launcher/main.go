@@ -79,9 +79,15 @@ func run() error {
 	flatpakMetadata.Setup()
 
 	if conf.DbusProxy.Enable {
-		dbus := StartDbusproxy(*conf)
+		dbus := StartDbusproxy(*conf.DbusProxy.Exe, *conf.DbusProxy.Args)
 		defer dbus.Close()
 		dbus.WaitUntilStartup()
+	}
+
+	if conf.SystemDbusProxy.Enable {
+		systemDbus := StartDbusproxy(*conf.SystemDbusProxy.Exe, *conf.SystemDbusProxy.Args)
+		defer systemDbus.Close()
+		systemDbus.WaitUntilStartup()
 	}
 
 	var waylandProxy WaylandProxy
