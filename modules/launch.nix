@@ -19,6 +19,7 @@ let
   instanceId = { type = "instanceId"; };
   concat = a: b: { type = "concat"; inherit a b; };
   env = key: { type = "env"; inherit key; };
+  envOr = key: or_: {"or" = or_; type = "env"; inherit key; };
 
   splitPath = path: if isList path then {
     a = elemAt path 0;
@@ -49,7 +50,8 @@ let
   info = pkgs.closureInfo { inherit rootPaths; };
   launcher = pkgs.callPackage ../launcher {};
   dbusOutsidePath = concat (env "XDG_RUNTIME_DIR") (concat "/nixpak-bus-" instanceId);
-
+  systemDbusOutsidePath = concat (env "XDG_RUNTIME_DIR") (concat "/nixpak-system-bus-" instanceId);
+  
   pastaEnable = config.bubblewrap.network && config.pasta.enable;
 
   bwrapArgs = flatten [
@@ -82,13 +84,22 @@ let
       (concat "unix:path=" (coerceToEnv "$XDG_RUNTIME_DIR/nixpak-bus"))
     ])
 
+    (optionals config.dbus.system.enable [
+      (bind [ systemDbusOutsidePath "$XDG_RUNTIME_DIR/nixpak-system-bus" ])
+      "--setenv" "DBUS_SYSTEM_BUS_ADDRESS"
+      (concat "unix:path=" (coerceToEnv "$XDG_RUNTIME_DIR/nixpak-system-bus"))
+    ])
+
     (optionals config.bubblewrap.bindEntireStore (bindRo "/nix/store"))
   ];
   dbusProxyArgs = [ (env "DBUS_SESSION_BUS_ADDRESS") dbusOutsidePath ] ++ config.dbus.args ++ [ "--filter" ];
+  systemDbusProxyArgs = [ (envOr "DBUS_SYSTEM_BUS_ADDRESS" "unix:path=/run/dbus/system_bus_socket") systemDbusOutsidePath ] ++ config.dbus.system.args ++ [ "--filter" ];
 
   bwrapArgsJson = pkgs.writeText "bwrap-args.json" (builtins.toJSON bwrapArgs);
 
   dbusProxyArgsJson = pkgs.writeText "xdg-dbus-proxy-args.json" (builtins.toJSON dbusProxyArgs);
+
+  systemDbusProxyArgsJson = pkgs.writeText "xdg-system-dbus-proxy-args.json" (builtins.toJSON systemDbusProxyArgs);
 
   pastaArgsJson = pkgs.writeText "pasta-args.json" (builtins.toJSON config.pasta.args);
 
@@ -111,6 +122,10 @@ let
     dbusProxy = optionalFeature config.dbus.enable {
       exe = dbusProxyWrapper;
       args = dbusProxyArgsJson;
+    };
+    systemDbusProxy = optionalFeature config.dbus.system.enable {
+      exe = dbusProxyWrapper;
+      args = systemDbusProxyArgsJson;
     };
     pasta = optionalFeature pastaEnable {
       exe = "${config.pasta.package}/bin/pasta";

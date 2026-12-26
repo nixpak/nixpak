@@ -24,15 +24,16 @@ type FlatpakConfig struct {
 }
 
 type Config struct {
-	AppExe       string
-	AppArgs      []string
-	StorePaths   []string           `json:"storePaths"`
-	Bwrap        ToolConfig         `json:"bwrap"`
-	Flatpak      FlatpakConfig      `json:"flatpak"`
-	DbusProxy    OptionalToolConfig `json:"dbusProxy"`
-	Pasta        OptionalToolConfig `json:"pasta"`
-	WaylandProxy OptionalToolConfig `json:"waylandProxy"`
-	SharePgid    bool               `json:"sharePgid"`
+	AppExe          string
+	AppArgs         []string
+	StorePaths      []string           `json:"storePaths"`
+	Bwrap           ToolConfig         `json:"bwrap"`
+	Flatpak         FlatpakConfig      `json:"flatpak"`
+	DbusProxy       OptionalToolConfig `json:"dbusProxy"`
+	SystemDbusProxy OptionalToolConfig `json:"systemDbusProxy"`
+	Pasta           OptionalToolConfig `json:"pasta"`
+	WaylandProxy    OptionalToolConfig `json:"waylandProxy"`
+	SharePgid       bool               `json:"sharePgid"`
 }
 
 func readConfig(path string, appArgs []string) (*Config, error) {

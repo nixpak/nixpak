@@ -2,9 +2,7 @@
 with lib;
 let
   inherit (types) attrsOf listOf enum str;
-in {
-  options.dbus = {
-    enable = mkEnableOption "D-Bus access" // { default = true; };
+  sharedPoliciesOptions = {
     policies = mkOption {
       default = {};
       type = attrsOf (enum [ "see" "talk" "own" ]);
@@ -26,16 +24,28 @@ in {
       description = "Arguments (proxy options) to xdg-dbus-proxy.";
     };
   };
-  config.dbus.args =
-    (mapAttrsToList (n: v: "--${v}=${n}") config.dbus.policies) ++
+  makeArgs = conf:
+    (mapAttrsToList (n: v: "--${v}=${n}") conf.policies) ++
 
     (flatten (mapAttrsToList
       (n: v: map (x: "--call=${n}=${x}") v)
-        config.dbus.rules.call)
+        conf.rules.call)
     ) ++
 
     (flatten (mapAttrsToList
       (n: v: map (x: "--broadcast=${n}=${x}") v)
-        config.dbus.rules.broadcast)
+        conf.rules.broadcast)
     );
+in
+{
+  options.dbus = sharedPoliciesOptions // {
+    system = sharedPoliciesOptions // {
+      enable = mkEnableOption "System D-Bus access" // { default = true; };
+    };
+    enable = mkEnableOption "D-Bus access" // { default = true; };
+  };
+  config.dbus = {
+    system.args = makeArgs config.dbus.system;
+    args = makeArgs config.dbus;
+  };
 }
