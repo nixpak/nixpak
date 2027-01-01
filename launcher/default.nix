@@ -5,6 +5,7 @@ let
 in
 
 buildGoModuleNoCC {
+  env.CGO_ENABLED = "0";
   pname = "nixpak-launcher";
   version = "3.1.0";
   src = ./.;

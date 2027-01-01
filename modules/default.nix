@@ -13,6 +13,7 @@ lib.evalModules {
     ./pasta.nix
     ./dbus.nix
     ./wayland-proxy.nix
+    ./wayland-security-context.nix
     ./etc.nix
     ./gpu.nix
     ./launch.nix
