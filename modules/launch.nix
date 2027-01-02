@@ -51,7 +51,7 @@ let
   launcher = pkgs.callPackage ../launcher {};
   dbusOutsidePath = concat (env "XDG_RUNTIME_DIR") (concat "/nixpak-bus-" instanceId);
   systemDbusOutsidePath = concat (env "XDG_RUNTIME_DIR") (concat "/nixpak-system-bus-" instanceId);
-  
+
   pastaEnable = config.bubblewrap.network && config.pasta.enable;
 
   bwrapArgs = flatten [
@@ -134,6 +134,9 @@ let
     waylandProxy = optionalFeature config.waylandProxy.enable {
       exe = "${config.waylandProxy.package}/bin/wayland-proxy-virtwl";
       args = waylandProxyArgsJson;
+    };
+    waylandSecurityContext = optionalFeature config.waylandSecurityContext.enable {
+      inherit (config.waylandSecurityContext) sandboxEngine appId;
     };
     inherit (config.bubblewrap) sharePgid;
   });

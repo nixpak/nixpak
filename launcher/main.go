@@ -90,14 +90,27 @@ func run() error {
 		systemDbus.WaitUntilStartup()
 	}
 
-	var waylandProxy WaylandProxy
-	if conf.WaylandProxy.Enable {
+	socketPath := ""
+	switch {
+	case conf.WaylandProxy.Enable:
+		var waylandProxy WaylandProxy
 		waylandProxy = StartWaylandProxy(*conf)
 		defer waylandProxy.Close()
 		waylandProxy.WaitUntilStartup()
+		socketPath = waylandProxy.SocketPath
+	case conf.WaylandSecurityContext.Enable:
+		var syncFile *os.File
+		socketPath, syncFile, err = GetFilteredWaylandSocket(*conf.WaylandSecurityContext.SandboxEngine, *conf.WaylandSecurityContext.AppId)
+		if err != nil {
+			fmt.Printf("Error creating filtered wayland socket: %v\n", err)
+			socketPath = ""
+		} else {
+			defer syncFile.Close() // move to bwrap sync-fd?
+			defer os.Remove(socketPath)
+		}
 	}
 
-	bwrap := StartBwrap(*conf, flatpakMetadata, waylandProxy)
+	bwrap := StartBwrap(*conf, flatpakMetadata, socketPath)
 	defer bwrap.Close()
 	bwrapInfo := bwrap.WaitUntilSandboxReady()
 	defer bwrap.CloseChild()

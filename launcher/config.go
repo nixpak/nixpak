@@ -23,17 +23,24 @@ type FlatpakConfig struct {
 	MetadataTemplate string
 }
 
+type WaylandSecurityContextConfig struct {
+	Enable        bool
+	SandboxEngine *string
+	AppId         *string
+}
+
 type Config struct {
-	AppExe          string
-	AppArgs         []string
-	StorePaths      []string           `json:"storePaths"`
-	Bwrap           ToolConfig         `json:"bwrap"`
-	Flatpak         FlatpakConfig      `json:"flatpak"`
-	DbusProxy       OptionalToolConfig `json:"dbusProxy"`
-	SystemDbusProxy OptionalToolConfig `json:"systemDbusProxy"`
-	Pasta           OptionalToolConfig `json:"pasta"`
-	WaylandProxy    OptionalToolConfig `json:"waylandProxy"`
-	SharePgid       bool               `json:"sharePgid"`
+	AppExe                 string
+	AppArgs                []string
+	StorePaths             []string                     `json:"storePaths"`
+	Bwrap                  ToolConfig                   `json:"bwrap"`
+	Flatpak                FlatpakConfig                `json:"flatpak"`
+	DbusProxy              OptionalToolConfig           `json:"dbusProxy"`
+	SystemDbusProxy        OptionalToolConfig           `json:"systemDbusProxy"`
+	Pasta                  OptionalToolConfig           `json:"pasta"`
+	WaylandProxy           OptionalToolConfig           `json:"waylandProxy"`
+	SharePgid              bool                         `json:"sharePgid"`
+	WaylandSecurityContext WaylandSecurityContextConfig `json:"waylandSecurityContext"`
 }
 
 func readConfig(path string, appArgs []string) (*Config, error) {

@@ -23,7 +23,7 @@ type Bwrap struct {
 	Info       BwrapInfo
 }
 
-func StartBwrap(conf Config, flatpakMetadata FlatpakMetadata, waylandProxy WaylandProxy) (bwrap Bwrap) {
+func StartBwrap(conf Config, flatpakMetadata FlatpakMetadata, waylandSocket string) (bwrap Bwrap) {
 	failed := true
 
 	bwrapArgs := append([]string{"--info-fd", "3", "--block-fd", "4"}, conf.Bwrap.Args...)
@@ -31,9 +31,9 @@ func StartBwrap(conf Config, flatpakMetadata FlatpakMetadata, waylandProxy Wayla
 		bwrapArgs = append(bwrapArgs, "--ro-bind", path, path)
 	}
 	bwrapArgs = append(bwrapArgs, []string{"--ro-bind", flatpakMetadata.MetadataDirectory + "/info", "/.flatpak-info"}...)
-	if conf.WaylandProxy.Enable {
+	if waylandSocket != "" {
 		waylandProxySocketPathInner := filepath.Join(requiredEnv("XDG_RUNTIME_DIR"), "nixpak-wayland")
-		bwrapArgs = append(bwrapArgs, "--bind", waylandProxy.SocketPath, waylandProxySocketPathInner)
+		bwrapArgs = append(bwrapArgs, "--bind", waylandSocket, waylandProxySocketPathInner)
 		bwrapArgs = append(bwrapArgs, "--setenv", "WAYLAND_DISPLAY", "nixpak-wayland")
 	}
 	bwrapArgs = append(bwrapArgs, "--")
